@@ -1,0 +1,34 @@
+# Installers for macOS (.dmg) and Windows (NSIS). Usage: npm run dist
+# Without a certificate the build is unsigned (see README, "Install").
+appId: de.parallax.app
+# The app name comes from package.json (productName).
+copyright: Copyright 2026 Parallax contributors
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**
+  - package.json
+  - LICENSE
+  - NOTICE
+mac:
+  category: public.app-category.productivity
+  # Ad-hoc signed: Apple Silicon only launches signed apps, but that needs no
+  # developer account. Otherwise electron-builder would pick any certificate in the
+  # keychain. For real releases: -c.mac.identity="Developer ID Application: …"
+  # and turn hardenedRuntime back on.
+  identity: '-'
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ${productName}-Setup-${version}.${ext}

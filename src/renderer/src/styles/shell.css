@@ -1,0 +1,1094 @@
+/* The shell: title bar with tabs, the two sidebars, the status bar. */
+
+.app {
+  display: grid;
+  grid-template-rows: var(--titlebar-height) 1fr var(--statusbar-height);
+  height: 100%;
+}
+
+/* ----------------------------------------------------------------- Title bar */
+
+.titlebar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--surface-chrome);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--separator);
+  /* The whole area drags the window; controls opt out below. */
+  -webkit-app-region: drag;
+}
+
+/*
+ * Start screen button. Carries the app icon instead of a house -- it is the
+ * brand anyway and needs no second interpretation.
+ */
+.titlebar__home {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 2px;
+  flex: none;
+  border-radius: var(--radius-md);
+  -webkit-app-region: no-drag;
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.titlebar__home img {
+  border-radius: 5px;
+  /* Restrained at rest so the tabs keep the attention. */
+  opacity: 0.62;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.titlebar__home:hover img,
+.titlebar__home[data-active='true'] img {
+  opacity: 1;
+}
+
+.titlebar__home[data-active='true'] {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-chip);
+}
+
+.titlebar__home:active {
+  transform: scale(0.94);
+}
+
+/* Room for the system buttons: left on macOS, right on Windows. */
+.titlebar[data-platform='darwin'] {
+  padding-left: 82px;
+}
+
+.titlebar[data-platform='win32'] {
+  padding-right: 146px;
+}
+
+.tabstrip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  /*
+   * NOT flex: 1. The bar is marked "no-drag" so clicks reach the tabs. If it
+   * took the full width, nothing would be left of the window to drag it
+   * across the screen by. It therefore only takes its content width and
+   * shrinks with many tabs.
+   */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-app-region: no-drag;
+}
+
+.tabstrip::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Free area of the title bar. Stays draggable and is thus the handle by
+ * which the window is moved.
+ */
+.titlebar__grip {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: var(--space-5);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 1 190px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.tab:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+/* Feedback at the moment of pressing, not only on release. */
+.tab:active {
+  background: var(--fill-active);
+}
+
+.tab[data-active='true'] {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-chip);
+}
+
+.tab[data-active='true']:hover {
+  background: var(--surface-raised);
+}
+
+.tab__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.tab__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.tab__unsaved {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+/* On hover the dot makes room for the close cross. */
+.tab:hover .tab__unsaved {
+  display: none;
+}
+
+.tab__close {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  opacity: 0;
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    background-color var(--dur-instant) var(--ease-out);
+}
+
+.tab:hover .tab__close,
+.tab__close:focus-visible {
+  opacity: 1;
+}
+
+/* In the active tab only when nothing unsaved is shown. */
+.tab[data-active='true'] .tab__close {
+  opacity: 1;
+}
+
+.tab[data-active='true']:not(:hover):has(.tab__unsaved) .tab__close {
+  opacity: 0;
+}
+
+.tab__close:hover {
+  background: var(--fill-active);
+  color: var(--text-primary);
+}
+
+.tab__close:active {
+  transform: scale(0.9);
+}
+
+.titlebar__action {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 2px;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  -webkit-app-region: no-drag;
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.titlebar__action:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+.titlebar__action:active {
+  transform: scale(0.92);
+  background: var(--fill-active);
+}
+
+/* ------------------------------------------------------------------- Workspace */
+
+.workspace {
+  display: grid;
+  /* The widths come from the settings and can be dragged. */
+  grid-template-columns: var(--palette-width) 1fr var(--inspector-width);
+  min-height: 0;
+}
+
+.workspace[data-empty='true'] {
+  grid-template-columns: 1fr;
+}
+
+/* Both sidebars stay translucent -- they are chrome, not content. */
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-chrome);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+/*
+ * The content scrolls, the resize handle does not -- otherwise it would move
+ * along when scrolling and could no longer be grabbed at the bottom.
+ */
+.sidebar__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar--left {
+  border-right: 1px solid var(--separator);
+}
+
+.sidebar--right {
+  border-left: 1px solid var(--separator);
+}
+
+.sidebar__section {
+  padding: var(--space-4) var(--space-3) var(--space-2);
+}
+
+/* --- Resize handle --- */
+
+.resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  z-index: 6;
+  cursor: col-resize;
+  /*
+   * The visible line sits centred in the handle so the hit area stays
+   * generous without looking wide.
+   */
+  background: transparent;
+}
+
+.resizer[data-side='left'] {
+  right: -5px;
+}
+
+.resizer[data-side='right'] {
+  left: -5px;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
+.resizer:hover::after,
+.resizer:focus-visible::after,
+.resizer[data-active='true']::after {
+  opacity: 1;
+}
+
+.resizer:focus-visible {
+  outline: none;
+}
+
+.sidebar__section + .sidebar__section {
+  border-top: 1px solid var(--separator);
+}
+
+/* Takes the remaining space so the problem list sits at the bottom. */
+.sidebar__section--grow {
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar__heading {
+  margin: 0 0 var(--space-3);
+}
+
+/* --- Tool palette --- */
+
+/*
+ * Grows with the width of the sidebar: whoever makes it wider gets more
+ * columns instead of just more empty space.
+ */
+.palette__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 2px;
+}
+
+/* Item with an icon and, if there are variants, an arrow in the corner. */
+.palette__slot {
+  position: relative;
+}
+
+.palette__more {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  color: var(--text-tertiary);
+  /*
+   * Always visible but restrained: the arrow is the only hint that more
+   * variants are behind the item.
+   */
+  opacity: 0.5;
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    background-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.palette__slot:hover .palette__more,
+.palette__more:focus-visible,
+.palette__more[data-open='true'] {
+  opacity: 1;
+}
+
+.palette__more:hover,
+.palette__more[data-open='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.palette__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-height: 68px;
+  padding: var(--space-2) 4px 7px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  transition: background-color var(--dur-instant) var(--ease-out);
+}
+
+.palette__item svg {
+  color: var(--text-secondary);
+}
+
+.palette__item:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+.palette__item:active {
+  background: var(--fill-active);
+}
+
+/* The chosen tool stays visibly active until it has been used. */
+.palette__item[data-active='true'],
+.palette__item[data-active='true']:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.palette__label {
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.004em;
+  max-width: 100%;
+  /*
+   * Only break at word boundaries or at a soft hyphen in the short label.
+   * Labels broken anywhere mid-word look like a makeshift.
+   */
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+/* --- Variant picker (popover) --- */
+
+.popover__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.popover {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: 252px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-lg);
+  background: var(--surface-chrome);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--shadow-overlay);
+  /* The picker grows out of the clicked palette item. */
+  transform-origin: left center;
+  animation: popover-in var(--dur-quick) var(--ease-out);
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}
+
+.popover__title {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--text-heading-size);
+  font-weight: 600;
+  letter-spacing: var(--text-heading-tracking);
+}
+
+.popover__list {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.popover__group {
+  margin: var(--space-3) 0 var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--text-tertiary);
+}
+
+/* Row instead of tile: this way every name is shown in full. */
+.variant {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-align: left;
+  transition: background-color var(--dur-instant) var(--ease-out);
+}
+
+.variant:hover {
+  background: var(--fill-hover);
+}
+
+.variant:active {
+  background: var(--fill-active);
+}
+
+.variant[data-active='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.variant__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.palette__note {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+/* --- Properties --- */
+
+.field {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text-secondary);
+  font-size: var(--text-caption-size);
+  letter-spacing: var(--text-caption-tracking);
+}
+
+.field__input {
+  width: 100%;
+  padding: 5px var(--space-2);
+  border: 1px solid var(--separator-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font: inherit;
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    box-shadow var(--dur-instant) var(--ease-out);
+}
+
+.field__input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.field__static {
+  padding: 5px 0;
+  color: var(--text-primary);
+}
+
+.field__textarea {
+  min-height: 68px;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption-size);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field__select {
+  /*
+   * Custom arrow instead of the system widget -- otherwise it matches the rest
+   * in no window colour.
+   */
+  appearance: none;
+  padding-right: 22px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) calc(50% + 1px),
+    calc(100% - 9px) calc(50% + 1px);
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.field__static--small {
+  padding: 4px 0;
+  font-size: var(--text-caption-size);
+  color: var(--text-secondary);
+}
+
+/* --- Switches --- */
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 3px 0;
+  color: var(--text-primary);
+}
+
+.toggle input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: none;
+}
+
+/* --- Problem list --- */
+
+.problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.problems__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  text-align: left;
+  transition: background-color var(--dur-instant) var(--ease-out);
+}
+
+.problems__item:hover {
+  background: var(--fill-hover);
+}
+
+.problems__item:active {
+  background: var(--fill-active);
+}
+
+.problems__dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.problems__item[data-severity='error'] .problems__dot {
+  background: var(--danger);
+}
+
+.problems__item[data-severity='warning'] .problems__dot {
+  background: var(--warning);
+}
+
+.problems__text {
+  font-size: var(--text-caption-size);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.badge--count {
+  margin-left: var(--space-2);
+  background: var(--fill-active);
+  color: var(--text-secondary);
+}
+
+.field__static--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption-size);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-hint {
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+/* ---------------------------------------------------------------- Status bar */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--surface-chrome);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--separator);
+  color: var(--text-secondary);
+  font-size: var(--text-caption-size);
+  letter-spacing: var(--text-caption-tracking);
+}
+
+.statusbar__checks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.statusbar__check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.statusbar__check .problems__dot {
+  margin-top: 0;
+  width: 6px;
+  height: 6px;
+}
+
+.statusbar__check[data-severity='error'] .problems__dot {
+  background: var(--danger);
+}
+
+.statusbar__check[data-severity='warning'] .problems__dot {
+  background: var(--warning);
+}
+
+.statusbar__spacer {
+  flex: 1;
+}
+
+.statusbar__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.statusbar__button {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.statusbar__button:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+.statusbar__button:active {
+  background: var(--fill-active);
+}
+
+.statusbar__button[data-on='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.statusbar__button--wide {
+  padding: 0 var(--space-3);
+}
+
+.statusbar__zoom {
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------- Sheets */
+
+.sheet__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  /*
+   * Dim and recede: the settings are a self-contained task, not a panel on
+   * the side.
+   */
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(2px);
+  animation: scrim-in var(--dur-quick) var(--ease-out);
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--surface-chrome-solid);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+  animation: sheet-in var(--dur-normal) var(--ease-out);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet__scrim,
+  .sheet {
+    animation: none;
+  }
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--separator);
+}
+
+.sheet__head h2 {
+  margin: 0;
+}
+
+.sheet__close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill-hover);
+  color: var(--text-secondary);
+  transition: background-color var(--dur-instant) var(--ease-out);
+}
+
+.sheet__close:hover {
+  background: var(--fill-active);
+  color: var(--text-primary);
+}
+
+.sheet__body {
+  padding: var(--space-2) var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+.sheet__section {
+  padding: var(--space-4) 0;
+}
+
+.sheet__section + .sheet__section {
+  border-top: 1px solid var(--separator);
+}
+
+.sheet__section h3 {
+  margin: 0 0 var(--space-3);
+}
+
+.sheet__hint {
+  margin: var(--space-2) 0 0;
+  line-height: 1.5;
+}
+
+/* --- Segmented control --- */
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.segmented button {
+  padding: 5px var(--space-4);
+  border-radius: 5px;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+
+.segmented button[data-active='true'] {
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-chip);
+}
+
+/* --- Buttons --- */
+
+.button {
+  padding: 5px var(--space-4);
+  border: 1px solid var(--separator-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.button:hover {
+  background: var(--fill-hover);
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.button--primary:hover {
+  background: var(--accent-hover);
+}
+
+.button--small {
+  padding: 3px var(--space-3);
+  font-size: var(--text-caption-size);
+}
+
+/* --- User-defined elements --- */
+
+.custom__list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.custom__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.custom__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.custom__editor {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+
+.custom__editor-head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.custom__editor-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.custom__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.custom__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tints {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tint {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--separator-strong);
+  border-radius: 50%;
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    box-shadow var(--dur-instant) var(--ease-out);
+}
+
+.tint[data-active='true'] {
+  box-shadow: 0 0 0 2px var(--surface-chrome-solid), 0 0 0 4px var(--accent);
+}
+
+.tint:active {
+  transform: scale(0.92);
+}
+
+/* --- AI sidebar --- */
+
+.workspace[data-ai='true'] {
+  grid-template-columns: var(--palette-width) 1fr var(--inspector-width) 300px;
+}
+
+.workspace[data-empty='true'][data-ai='true'] {
+  grid-template-columns: 1fr 300px;
+}
+
+.aipanel__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.aipanel__dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+[data-state='running'] > .aipanel__dot,
+.aipanel__dot[data-state='running'] {
+  background: var(--sim-enabled);
+}
+
+[data-state='error'] > .aipanel__dot,
+.aipanel__dot[data-state='error'] {
+  background: var(--danger);
+}
+
+.aipanel__setup {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.aipanel__setup .field__label {
+  grid-column: 1 / -1;
+}
+
+.aipanel__code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  user-select: all;
+}
+
+.aipanel__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aipanel__log li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Dot and label side by side instead of stacked as on the icon buttons. */
+.statusbar__button--ai {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}

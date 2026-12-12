@@ -1,0 +1,184 @@
+/* Start screen without an open model: entry point and honest roadmap at once. */
+
+.welcome {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-5);
+  background: var(--surface-canvas);
+}
+
+.welcome__inner {
+  width: 100%;
+  max-width: 720px;
+}
+
+.welcome__mark {
+  display: block;
+  margin-bottom: var(--space-4);
+  border-radius: 17px;
+  /*
+   * An app icon casts a subtle shadow on a light ground -- without it, it
+   * looks glued onto the surface.
+   */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.welcome__title {
+  margin: 0 0 var(--space-2);
+}
+
+.welcome__subtitle {
+  margin: 0 0 var(--space-5);
+  color: var(--text-secondary);
+  font-size: var(--text-heading-size);
+  line-height: 1.5;
+  letter-spacing: var(--text-heading-tracking);
+}
+
+.welcome__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+}
+
+.welcome__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  text-align: left;
+  transition:
+    transform var(--dur-quick) var(--ease-out),
+    box-shadow var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out);
+}
+
+.welcome__card[data-ready='true'] {
+  cursor: default;
+}
+
+.welcome__card[data-ready='true']:hover {
+  transform: translateY(-2px);
+  border-color: transparent;
+  box-shadow: var(--shadow-raised);
+}
+
+.welcome__card[data-ready='true']:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--shadow-chip);
+}
+
+.welcome__card[data-ready='false'] {
+  opacity: 0.55;
+  background: transparent;
+}
+
+.welcome__card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+/* The diagram types of a language: small chips below the description. */
+.welcome__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+}
+
+.welcome__variant {
+  padding: 3px 9px;
+  border: 1px solid var(--separator);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out);
+}
+
+.welcome__variant:hover {
+  background: var(--fill-selected);
+  border-color: transparent;
+  color: var(--text-primary);
+}
+
+.welcome__variant:active {
+  transform: scale(0.96);
+}
+
+.welcome__card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.welcome__card-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.welcome__card-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: var(--text-heading-size);
+  letter-spacing: var(--text-heading-tracking);
+  color: var(--text-primary);
+}
+
+.badge {
+  padding: 2px 7px;
+  border-radius: 100px;
+  background: var(--fill-selected);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.welcome__card-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body-size);
+  line-height: 1.5;
+}
+
+.welcome__footnote {
+  margin: var(--space-5) 0 0;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--separator-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,252 @@
+/* The canvas. The only opaque surface -- models need a calm ground. */
+
+.canvas {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-canvas);
+  /* The browser should not interpret swiping and zooming itself. */
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.canvas[data-cursor='grabbing'] { cursor: grabbing; }
+.canvas[data-cursor='grab'] { cursor: grab; }
+.canvas[data-cursor='crosshair'] { cursor: crosshair; }
+
+.canvas__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Model elements ------------------------------------------------------ */
+
+.canvas__label {
+  fill: var(--shape-text);
+  font-family: var(--font-ui);
+  letter-spacing: 0.002em;
+  dominant-baseline: middle;
+  /* Hits are determined by geometry, not via the DOM. */
+  pointer-events: none;
+}
+
+.canvas__edge {
+  fill: none;
+  stroke: var(--edge-stroke);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Selection and handles -------------------------------------------------- */
+
+.canvas__selected {
+  fill: none;
+  stroke: var(--selection);
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__edge-selected {
+  fill: none;
+  stroke: var(--selection-soft);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.canvas__multi-bounds {
+  fill: none;
+  stroke: var(--selection);
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__handle {
+  fill: var(--surface-canvas);
+  stroke: var(--selection);
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__connect circle {
+  fill: var(--surface-canvas);
+  stroke: var(--connect-handle);
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__connect path {
+  fill: none;
+  stroke: var(--connect-handle);
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__connect-preview path {
+  fill: none;
+  stroke: var(--selection);
+  vector-effect: non-scaling-stroke;
+}
+
+.canvas__connect-preview circle {
+  fill: none;
+  stroke: var(--selection);
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * A valid target is confirmed by a filled marker -- feedback during the
+ * gesture, not only afterwards.
+ */
+.canvas__connect-preview[data-valid='true'] circle {
+  fill: var(--selection);
+}
+
+/*
+ * Explanation why a connection is not possible. Appears at the pointer while
+ * dragging -- not as a message afterwards.
+ */
+.canvas__reject rect {
+  fill: var(--danger);
+  opacity: 0.94;
+}
+
+.canvas__reject text {
+  fill: #ffffff;
+  font-family: var(--font-ui);
+  pointer-events: none;
+}
+
+.canvas__marquee {
+  fill: var(--selection-soft);
+  stroke: var(--selection);
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Edit a label directly on the canvas ----------------------------------- */
+
+.canvas__editor {
+  position: absolute;
+  z-index: 5;
+  min-height: 24px;
+  padding: 3px 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-canvas);
+  color: var(--shape-text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  resize: none;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+/* --- Hint in an empty model ------------------------------------------------- */
+
+.canvas__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.canvas__placeholder-card {
+  max-width: 340px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.canvas__placeholder-card p {
+  margin: 0;
+}
+
+.canvas__placeholder-card p + p {
+  margin-top: var(--space-2);
+}
+
+/* --- Simulation toolbar ----------------------------------------------------- */
+
+.simbar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--separator);
+  border-radius: 100px;
+  background: var(--surface-chrome);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--shadow-overlay);
+  animation: simbar-in var(--dur-normal) var(--ease-out);
+}
+
+@keyframes simbar-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simbar {
+    animation: none;
+  }
+}
+
+.simbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sim-enabled);
+  flex: none;
+}
+
+/* Deadlocked: no transition enabled any more. */
+.simbar__dot[data-deadlocked='true'] {
+  background: var(--warning);
+}
+
+.simbar__text {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.simbar__button {
+  padding: 4px var(--space-3);
+  border-radius: 100px;
+  background: var(--fill-hover);
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.simbar__button:hover {
+  background: var(--fill-active);
+}
+
+.simbar__button:active {
+  transform: scale(0.96);
+}
+
+.simbar__button:disabled {
+  opacity: 0.4;
+}
+
+.simbar__button--quiet {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
