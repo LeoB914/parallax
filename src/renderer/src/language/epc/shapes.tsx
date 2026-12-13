@@ -16,10 +16,11 @@ const line = {
   vectorEffect: 'non-scaling-stroke' as const
 }
 
+// Exactly like the BPMN gateway markers, so operators look the same in both languages.
 const token = {
   fill: 'none',
   stroke: 'var(--shape-stroke)',
-  strokeWidth: 2.2,
+  strokeWidth: 2.6,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   vectorEffect: 'non-scaling-stroke' as const
@@ -46,6 +47,11 @@ function linkMark(node: ModelNode): ReactNode {
   )
 }
 
+/**
+ * Circle with the operator symbol. The symbols are centred and their ends stay
+ * within about 0.6 r of the centre, so the round line caps stay clear of the
+ * circle.
+ */
 function connector(symbol: (r: number) => ReactNode): ShapeDefinition['render'] {
   return (node: ModelNode) => {
     const r = Math.min(node.width, node.height) / 2
@@ -100,7 +106,7 @@ export const SHAPES: Record<string, ShapeDefinition> = {
     resizable: false,
     labelPlacement: 'below',
     // Conjunction: the roof points up.
-    render: connector((r) => <path d={`M${-0.42 * r * 2} ${0.26 * r * 2} L0 ${-0.3 * r * 2} L${0.42 * r * 2} ${0.26 * r * 2}`} {...token} />)
+    render: connector((r) => <path d={`M${-0.5 * r} ${0.35 * r} L0 ${-0.35 * r} L${0.5 * r} ${0.35 * r}`} {...token} />)
   },
 
   [OR]: {
@@ -110,7 +116,7 @@ export const SHAPES: Record<string, ShapeDefinition> = {
     keepsAspect: true,
     resizable: false,
     labelPlacement: 'below',
-    render: connector((r) => <path d={`M${-0.42 * r * 2} ${-0.26 * r * 2} L0 ${0.3 * r * 2} L${0.42 * r * 2} ${-0.26 * r * 2}`} {...token} />)
+    render: connector((r) => <path d={`M${-0.5 * r} ${-0.35 * r} L0 ${0.35 * r} L${0.5 * r} ${-0.35 * r}`} {...token} />)
   },
 
   [XOR]: {
@@ -122,7 +128,7 @@ export const SHAPES: Record<string, ShapeDefinition> = {
     labelPlacement: 'below',
     render: connector((r) => (
       <path
-        d={`M${-0.32 * r * 2} ${-0.32 * r * 2} L${0.32 * r * 2} ${0.32 * r * 2} M${0.32 * r * 2} ${-0.32 * r * 2} L${-0.32 * r * 2} ${0.32 * r * 2}`}
+        d={`M${-0.4 * r} ${-0.4 * r} L${0.4 * r} ${0.4 * r} M${0.4 * r} ${-0.4 * r} L${-0.4 * r} ${0.4 * r}`}
         {...token}
       />
     ))
