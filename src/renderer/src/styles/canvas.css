@@ -124,23 +124,42 @@
 
 /* --- Edit a label directly on the canvas ----------------------------------- */
 
-.canvas__editor {
+/*
+ * In-place label editor. It lies exactly over the label it replaces and looks
+ * like it: no box, same font, same size. Only the caret and the selection show
+ * that the text is being edited.
+ */
+.canvas__editor-box {
   position: absolute;
   z-index: 5;
-  min-height: 24px;
-  padding: 3px 6px;
-  border: 1.5px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--surface-canvas);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.canvas__editor {
+  width: 100%;
+  min-height: 1.25em;
+  field-sizing: content;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--shape-text);
+  caret-color: var(--accent);
   font-family: var(--font-ui);
-  font-size: 12px;
+  letter-spacing: 0.002em;
   line-height: 1.25;
   text-align: center;
   resize: none;
   overflow: hidden;
-  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: none;
+  pointer-events: auto;
+}
+
+/* Edge labels have an opaque box behind them so the line does not run through the text. */
+.canvas__editor--opaque {
+  background: var(--surface-canvas);
+  border-radius: var(--radius-sm);
 }
 
 /* --- Hint in an empty model ------------------------------------------------- */

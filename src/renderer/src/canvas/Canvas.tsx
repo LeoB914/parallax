@@ -1,6 +1,16 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { LanguagePack } from '../language/types'
-import { EDGE_END_INSET, EdgeGraphics, EdgeMarkers, NodeGraphics } from './graphics'
+import {
+  BELOW_LABEL_WIDTH,
+  EDGE_END_INSET,
+  EdgeGraphics,
+  EdgeMarkers,
+  LABEL_INSET,
+  LABEL_SIZE,
+  NodeGraphics,
+  labelLayout
+} from './graphics'
+import { LINE_FACTOR } from '../language/text'
 import type { Command } from '../model/commands'
 import { makeEdge, makeNode, moveNodes } from '../model/edits'
 import {
@@ -293,25 +303,51 @@ export function Canvas({
   )
 
   /** Screen position of the label -- that is where the input field appears. */
-  const labelBox = useCallback(
-    (id: ElementId): { left: number; top: number; width: number } | null => {
+  /**
+   * Where the in-place editor sits: exactly over the label it replaces, in
+   * screen coordinates and with the same font size -- the text itself becomes
+   * editable instead of a second box appearing above it.
+   */
+  const editorBox = useCallback(
+    (
+      id: ElementId,
+      text: string
+    ): { left: number; top: number; width: number; height?: number; fontSize: number; opaque: boolean } | null => {
+      const s = viewport.scale
       const node = doc.nodes[id]
       if (node) {
         const r = rectOf(id)
-        const space = pack.shapes[node.type]?.labelPlacement ?? 'inside'
-        const width = space === 'below' ? 120 : Math.max(80, r.width)
-        const midX = worldToScreen(viewport, r.x + r.width / 2, 0).x
-        const y =
-          space === 'below'
-            ? worldToScreen(viewport, 0, r.y + r.height + 6).y
-            : worldToScreen(viewport, 0, r.y + r.height / 2 - 12).y
-        return { left: midX - (width * viewport.scale) / 2, top: y, width: width * viewport.scale }
+        const placement = pack.shapes[node.type]?.labelPlacement ?? 'inside'
+        const origin = worldToScreen(viewport, r.x, r.y)
+        if (placement === 'below') {
+          const lineHeight = LABEL_SIZE * LINE_FACTOR
+          return {
+            left: origin.x + (r.width / 2 - BELOW_LABEL_WIDTH / 2) * s,
+            // The first line is centred on height + size + 4, like in NodeGraphics.
+            top: origin.y + (r.height + LABEL_SIZE + 4 - lineHeight / 2) * s,
+            width: BELOW_LABEL_WIDTH * s,
+            fontSize: LABEL_SIZE * s,
+            opaque: false
+          }
+        }
+        // Shapes that draw their own label (pools) are edited in the middle at the usual size.
+        const { fontSize } = placement === 'inside' ? labelLayout('inside', text, r.width, r.height) : { fontSize: LABEL_SIZE }
+        return {
+          left: origin.x + LABEL_INSET.x * s,
+          top: origin.y + LABEL_INSET.y * s,
+          width: Math.max(1, r.width - 2 * LABEL_INSET.x) * s,
+          height: Math.max(1, r.height - 2 * LABEL_INSET.y) * s,
+          fontSize: fontSize * s,
+          opaque: false
+        }
       }
+      const edge = doc.edges[id]
       const route = routeOf(id)
-      if (route.length < 2) return null
-      const mid = route[Math.floor(route.length / 2)]!
-      const p = worldToScreen(viewport, mid.x, mid.y)
-      return { left: p.x - 60, top: p.y - 12, width: 120 }
+      if (!edge || route.length < 2) return null
+      const place = labelPoint(route, pack.edgeLabelAnchor?.(edge, doc) ?? 'middle')
+      const p = worldToScreen(viewport, place.x, place.y)
+      const fontSize = 11 * s
+      return { left: p.x - 60 * s, top: p.y - (fontSize * LINE_FACTOR) / 2, width: 120 * s, fontSize, opaque: true }
     },
     [doc, pack, rectOf, routeOf, viewport]
   )
@@ -739,6 +775,7 @@ export function Canvas({
                 pack={pack}
                 selected={selectionSet.has(id)}
                 px={px}
+                hideLabel={editing?.id === id}
               />
             )
           })}
@@ -776,7 +813,7 @@ export function Canvas({
                 dotted={def?.dotted ?? false}
                 marker={tokens.end ?? def?.marker ?? 'sequence'}
                 startMarker={tokens.start ?? def?.startMarker}
-                label={labelText || undefined}
+                label={editing?.id === id ? undefined : labelText || undefined}
                 labelX={place.x}
                 labelY={place.y}
                 startLabel={ends.start}
@@ -813,6 +850,7 @@ export function Canvas({
                 pack={pack}
                 selected={selectionSet.has(id)}
                 px={px}
+                hideLabel={editing?.id === id}
               />
             )
           })}
@@ -873,32 +911,43 @@ export function Canvas({
 
       {editing &&
         (() => {
-          const box = labelBox(editing.id)
+          const box = editorBox(editing.id, editing.value)
           if (!box) return null
           return (
-            <textarea
-              className="canvas__editor"
-              style={{ left: box.left, top: box.top, width: box.width }}
-              value={editing.value}
-              autoFocus
-              spellCheck={false}
-              // Select the whole text: double-click to rename should replace the old name,
-              // not add to it.
-              onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => setEditing({ id: editing.id, value: e.target.value })}
-              onBlur={() => commitEditing()}
-              onKeyDown={(e) => {
-                e.stopPropagation()
-                if (e.key === 'Escape') {
-                  e.preventDefault()
-                  commitEditing(true)
-                } else if (e.key === 'Enter' && !e.shiftKey) {
-                  // Shift+Enter inserts a line break.
-                  e.preventDefault()
-                  commitEditing()
-                }
+            <div
+              className="canvas__editor-box"
+              style={{
+                left: box.left,
+                top: box.top,
+                width: box.width,
+                height: box.height,
+                alignItems: box.height === undefined ? 'flex-start' : 'center'
               }}
-            />
+            >
+              <textarea
+                className={box.opaque ? 'canvas__editor canvas__editor--opaque' : 'canvas__editor'}
+                style={{ fontSize: box.fontSize }}
+                value={editing.value}
+                autoFocus
+                spellCheck={false}
+                // Select the whole text: double-click to rename should replace the old name,
+                // not add to it. A click into the text places the cursor instead.
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => setEditing({ id: editing.id, value: e.target.value })}
+                onBlur={() => commitEditing()}
+                onKeyDown={(e) => {
+                  e.stopPropagation()
+                  if (e.key === 'Escape') {
+                    e.preventDefault()
+                    commitEditing(true)
+                  } else if (e.key === 'Enter' && !e.shiftKey) {
+                    // Shift+Enter inserts a line break.
+                    e.preventDefault()
+                    commitEditing()
+                  }
+                }}
+              />
+            </div>
           )
         })()}
 

@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { wrapText } from '../language/text'
+import { LINE_FACTOR, fitText, wrapText } from '../language/text'
 import type { LanguagePack } from '../language/types'
 import type { Attrs, ModelDocument, ModelNode } from '../model/types'
 
@@ -83,6 +83,27 @@ export function EdgeMarkers() {
  * rectangle object: an object created anew on every render would never be
  * equal and would make skipping unchanged elements impossible.
  */
+/** Space a label inside a node keeps from the border, per side. */
+export const LABEL_INSET = { x: 6, y: 4 }
+/** Width of a label below a node. */
+export const BELOW_LABEL_WIDTH = 110
+
+/**
+ * Lines and font size of a node label. Inside the shape the label follows the
+ * size of the element; below it, it has a fixed width.
+ */
+export function labelLayout(
+  placement: 'inside' | 'below' | 'none',
+  name: string,
+  width: number,
+  height: number
+): { lines: string[]; fontSize: number } {
+  // 'none' means: the shape draws its label itself (pools, lanes).
+  if (placement === 'none') return { lines: [], fontSize: LABEL_SIZE }
+  if (placement === 'below') return { lines: wrapText(name, BELOW_LABEL_WIDTH, LABEL_SIZE, 2), fontSize: LABEL_SIZE }
+  return fitText(name, width - 2 * LABEL_INSET.x, height - 2 * LABEL_INSET.y, LABEL_SIZE)
+}
+
 export const NodeGraphics = memo(function NodeGraphics({
   node,
   doc,
@@ -93,7 +114,8 @@ export const NodeGraphics = memo(function NodeGraphics({
   height,
   pack,
   selected,
-  px
+  px,
+  hideLabel = false
 }: {
   node: ModelNode
   doc: ModelDocument
@@ -106,6 +128,8 @@ export const NodeGraphics = memo(function NodeGraphics({
   pack: LanguagePack
   selected: boolean
   px: number
+  /** The label is being edited in place right now -- the editor shows it instead. */
+  hideLabel?: boolean
 }) {
   const shape = pack.shapes[node.type]
   const name = typeof node.attrs['name'] === 'string' ? (node.attrs['name'] as string) : ''
@@ -120,11 +144,8 @@ export const NodeGraphics = memo(function NodeGraphics({
   }
 
   const inside = shape.labelPlacement === 'inside'
-  // 'none' means: the shape draws its label itself (pools, lanes).
-  const labelWidth = inside ? width - 12 : 110
-  const lines =
-    shape.labelPlacement === 'none' ? [] : wrapText(name, labelWidth, LABEL_SIZE, inside ? 4 : 2)
-  const lineHeight = LABEL_SIZE * 1.25
+  const { lines, fontSize } = labelLayout(shape.labelPlacement, name, width, height)
+  const lineHeight = fontSize * LINE_FACTOR
   const firstY = inside
     ? height / 2 - ((lines.length - 1) * lineHeight) / 2
     : height + LABEL_SIZE + 4
@@ -134,8 +155,8 @@ export const NodeGraphics = memo(function NodeGraphics({
       {/* The shape draws in its own coordinate system. */}
       {shape.render({ ...node, x: 0, y: 0, width, height, attrs: overlay ? { ...node.attrs, ...overlay } : node.attrs }, doc)}
 
-      {lines.length > 0 && (
-        <text className="canvas__label" x={width / 2} y={firstY} textAnchor="middle" fontSize={LABEL_SIZE}>
+      {lines.length > 0 && !hideLabel && (
+        <text className="canvas__label" x={width / 2} y={firstY} textAnchor="middle" fontSize={fontSize}>
           {lines.map((line, i) => (
             <tspan key={i} x={width / 2} dy={i === 0 ? 0 : lineHeight}>
               {line}

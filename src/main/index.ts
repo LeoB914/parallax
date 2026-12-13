@@ -225,6 +225,40 @@ app.whenReady().then(() => {
   // gives.
   const automated = DIAGNOSE
 
+  // A crashed or hung UI must never leave a dead window behind. Reloading
+  // brings the unsaved models back through the recovery file. At most one
+  // reload per minute: a model that crashes again on reopening would loop.
+  let lastReload = 0
+  const reload = () => {
+    if (Date.now() - lastReload < 60_000) return
+    lastReload = Date.now()
+    win.webContents.reload()
+  }
+  if (!automated) {
+    win.webContents.on('render-process-gone', (_e, details) => {
+      if (details.reason !== 'clean-exit') reload()
+    })
+    win.webContents.on('unresponsive', () => {
+      void dialog
+        .showMessageBox(win, {
+          type: 'warning',
+          message: 'Parallax is not responding.',
+          detail: 'Reload the window? Unsaved models are restored from the last automatic backup.',
+          buttons: ['Wait', 'Reload'],
+          defaultId: 0,
+          cancelId: 0,
+          noLink: true
+        })
+        .then(({ response }) => {
+          if (response !== 1 || win.isDestroyed()) return
+          // A hung renderer does not reload by itself; it has to be ended first.
+          win.webContents.forcefullyCrashRenderer()
+          lastReload = Date.now()
+          win.webContents.reload()
+        })
+    })
+  }
+
   let closeConfirmed = false
   win.on('close', (e) => {
     if (automated || closeConfirmed || unsaved === 0) return
