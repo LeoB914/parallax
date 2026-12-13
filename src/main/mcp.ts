@@ -31,10 +31,11 @@ export interface McpStatus {
 
 type ToolResult = { ok: true; data: unknown } | { ok: false; message: string }
 
-const INSTRUCTIONS = `Parallax is a desktop modelling tool. BPMN 2.0 is its main language; EPC, Petri nets, ERM and UML are work in progress.
+const INSTRUCTIONS = `Parallax is a desktop modelling tool. BPMN 2.0 and EPC are complete; Petri nets, ERM and UML are work in progress.
 Everything you change appears live in the user's window, and every edit_model call is a single undo step for the user.
 Workflow: list_models (or create_model) -> get_model (element types, variants, current elements, validation problems) -> edit_model.
 Coordinates are absolute and refer to the top-left corner. Follow the flow_direction from get_model, leave about 60 px between elements and do not overlap existing ones.
+In an EPC, events and functions alternate, only connectors split or join, and no OR/XOR split follows an event.
 Write labels in the user's language. After editing, look at the returned problems and fix them if they are yours.`
 
 const OPERATION_SCHEMA = {

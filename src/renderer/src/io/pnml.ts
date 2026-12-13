@@ -24,7 +24,7 @@ export interface PnmlExport {
   warnings: string[]
 }
 
-function escape(text: string): string {
+export function escape(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

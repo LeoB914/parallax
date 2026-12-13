@@ -3,7 +3,7 @@ import { execute } from '../../model/commands'
 import { makeEdge, makeNode } from '../../model/edits'
 import { resetIds } from '../../model/ids'
 import { type ModelDocument, type ModelNode, emptyDocument } from '../../model/types'
-import { AND, CONTROL_FLOW, EVENT, FUNCTION, OR, XOR } from '../epc/rules'
+import { AND, CONTROL_FLOW, EVENT, FUNCTION, OR, PATH, XOR } from '../epc/rules'
 import { PLACE, TRANSITION, validate as validatePetri } from '../petri/rules'
 import { enabledTransitions, fire, initialMarking, isDeadlocked } from '../petri/simulation'
 import { epcToPetri } from './epc-to-petri'
@@ -76,6 +76,20 @@ describe('basic mapping', () => {
     const end = places(document).find((s) => s.attrs['name'] === 'End')!
     expect(m[end.id]).toBe(1)
     expect(isDeadlocked(document, m)).toBe(true)
+  })
+
+  it('lets a process interface at the start fire exactly once', () => {
+    const from = node(PATH, 'Ordering')
+    const e1 = node(EVENT, 'Order placed')
+    const f = node(FUNCTION, 'Ship')
+    const e2 = node(EVENT, 'Shipped')
+    const { document } = epcToPetri(epc([from, e1, f, e2], [[from, e1], [e1, f], [f, e2]]), 'Test')
+
+    let m = initialMarking(document)
+    for (let step = 0; step < 2; step++) m = fire(document, m, enabledTransitions(document, m)[0]!)
+    expect(isDeadlocked(document, m)).toBe(true)
+    const end = places(document).find((s) => s.attrs['name'] === 'Shipped')!
+    expect(m[end.id]).toBe(1)
   })
 })
 

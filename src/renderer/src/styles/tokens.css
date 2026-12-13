@@ -67,6 +67,7 @@
   --epc-function: #ddf0de;
   --epc-org: #fff0cd;
   --epc-info: #e0eafb;
+  --epc-app: #ebe6f5;
 
   /*
    * Tints for user-defined elements. Muted so they fit into both appearances.
@@ -191,6 +192,7 @@
     --epc-function: #22402a;
     --epc-org: #453a1f;
     --epc-info: #22344b;
+    --epc-app: #352f45;
 
     --tint-neutral: #2c2c2e;
     --tint-blue: #22344b;

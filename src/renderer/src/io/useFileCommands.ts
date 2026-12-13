@@ -6,6 +6,7 @@ import { bpmnXmlToDocument, documentToBpmnXml } from './bpmn'
 import { FILE_EXTENSION, LEGACY_EXTENSION, parse, safeFileName, serialize } from './modelfile'
 import { svgToPngBase64 } from './png'
 import { documentToSql } from '../language/erm/sql'
+import { documentToEpml, epmlToDocument } from './epml'
 import { documentToPnml, pnmlToDocument } from './pnml'
 import { documentToSvg } from './svg'
 
@@ -22,6 +23,7 @@ import { documentToSvg } from './svg'
 const FILTER_MODEL = [{ name: 'Parallax model', extensions: [FILE_EXTENSION, LEGACY_EXTENSION] }]
 const FILTER_BPMN = [{ name: 'BPMN 2.0', extensions: ['bpmn', 'xml'] }]
 const FILTER_PNML = [{ name: 'PNML (Petri net)', extensions: ['pnml', 'xml'] }]
+const FILTER_EPML = [{ name: 'EPML (EPC)', extensions: ['epml', 'xml'] }]
 
 interface Options {
   activeTab: TabState | null
@@ -263,6 +265,46 @@ export function useFileCommands({ activeTab, pack, adopt, markSaved, setPath }: 
     [adopt, guarded, report]
   )
 
+  // --- EPML ------------------------------------------------------------------
+
+  const exportEpml = useCallback(
+    guarded('EPML export', async () => {
+      if (!activeTab) return
+      if (activeTab.language !== 'epc') {
+        await report('warning', 'EPML is the exchange format for event-driven process chains')
+        return
+      }
+      const { xml, warnings } = documentToEpml(activeTab.editor.doc, activeTab.title)
+      const result = await window.desktop.saveFile({
+        defaultName: safeFileName(activeTab.title, 'epml'),
+        filters: FILTER_EPML,
+        content: xml,
+        encoding: 'utf8'
+      })
+      if (!result.cancelled && warnings.length > 0) {
+        await report(
+          'warning',
+          'The file was written, but not everything could be translated',
+          warnings.join('\n')
+        )
+      }
+    }),
+    [activeTab, guarded, report]
+  )
+
+  const importEpml = useCallback(
+    guarded('Importing', async () => {
+      const result = await window.desktop.openFile(FILTER_EPML)
+      if (result.cancelled || result.content === undefined) return
+      const { document, title, warnings } = epmlToDocument(result.content)
+      adopt(title, document, null)
+      if (warnings.length > 0) {
+        await report('warning', 'The process chain was imported with limitations', warnings.slice(0, 12).join('\n'))
+      }
+    }),
+    [adopt, guarded, report]
+  )
+
   // --- SQL ---------------------------------------------------------------
 
   const exportSql = useCallback(
@@ -302,6 +344,8 @@ export function useFileCommands({ activeTab, pack, adopt, markSaved, setPath }: 
     importBpmn,
     exportPnml,
     importPnml,
+    exportEpml,
+    importEpml,
     exportSql
   }
 }

@@ -12,10 +12,12 @@ export type MenuAction =
   | 'export.pdf'
   | 'export.bpmn'
   | 'export.pnml'
+  | 'export.epml'
   | 'export.sql'
   | 'transform.toPetri'
   | 'view.zoomFit'
   | 'file.importPnml'
+  | 'file.importEpml'
   | 'tab.close'
   | 'edit.undo'
   | 'edit.redo'
@@ -91,6 +93,7 @@ export function buildMenu(win: BrowserWindow): void {
           label: 'Export',
           submenu: [
             { label: 'BPMN 2.0 (XML)…', click: send('export.bpmn') },
+            { label: 'EPML (EPC)…', click: send('export.epml') },
             { label: 'PNML (Petri Net)…', click: send('export.pnml') },
             { label: 'SQL Schema (ERM)…', click: send('export.sql') },
             { type: 'separator' },
@@ -100,6 +103,7 @@ export function buildMenu(win: BrowserWindow): void {
           ]
         },
         { label: 'Import BPMN 2.0…', click: send('file.importBpmn') },
+        { label: 'Import EPML…', click: send('file.importEpml') },
         { label: 'Import PNML…', click: send('file.importPnml') },
         { type: 'separator' },
         { label: 'Convert EPC to Petri Net', click: send('transform.toPetri') },

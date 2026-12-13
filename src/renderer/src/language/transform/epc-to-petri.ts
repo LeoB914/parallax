@@ -118,6 +118,19 @@ export function epcToPetri(source: ModelDocument, title: string): TransformResul
     if (from && to) link(from, to)
   }
 
+  // A process interface at the start hands over from another process. Without
+  // a marked place in front, its transition would be enabled forever.
+  for (const id of source.nodeOrder) {
+    const node = source.nodes[id]!
+    const transition = mapped.get(id)
+    if (node.type !== PATH || !transition || (predecessors.get(id)?.length ?? 0) > 0) continue
+    const handover = create('place', node.x + node.width / 2 - PLACE_SIZE / 2, node.y - PLACE_SIZE - 24, {
+      name: nameOf(node, 'Previous process'),
+      tokens: 1
+    })
+    link(handover, transition)
+  }
+
   // --- Connectors ----
   for (const id of source.nodeOrder) {
     const connector = source.nodes[id]!

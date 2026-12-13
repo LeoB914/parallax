@@ -440,8 +440,10 @@ export default function App() {
         case 'export.pdf': void files.exportPdf(); break
         case 'export.bpmn': void files.exportBpmn(); break
         case 'export.pnml': void files.exportPnml(); break
+        case 'export.epml': void files.exportEpml(); break
         case 'export.sql': void files.exportSql(); break
         case 'file.importPnml': void files.importPnml(); break
+        case 'file.importEpml': void files.importEpml(); break
         case 'tab.close': if (activeTab) void closeTab(activeTab.id); break
         case 'edit.undo': ws.undo(); break
         case 'edit.redo': ws.redo(); break

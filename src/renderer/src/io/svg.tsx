@@ -39,7 +39,8 @@ const PALETTES: Record<ExportTheme, Record<string, string>> = {
     '--epc-event': '#ffdfe6',
     '--epc-function': '#ddf0de',
     '--epc-org': '#fff0cd',
-    '--epc-info': '#e0eafb'
+    '--epc-info': '#e0eafb',
+    '--epc-app': '#ebe6f5'
   },
   dark: {
     '--shape-fill': '#2c2c2e',
@@ -54,7 +55,8 @@ const PALETTES: Record<ExportTheme, Record<string, string>> = {
     '--epc-event': '#4a2c34',
     '--epc-function': '#22402a',
     '--epc-org': '#453a1f',
-    '--epc-info': '#22344b'
+    '--epc-info': '#22344b',
+    '--epc-app': '#352f45'
   }
 }
 

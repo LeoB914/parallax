@@ -44,7 +44,7 @@ export const LANGUAGES: readonly Language[] = [
     fullName: 'Event-driven Process Chain',
     description: 'Events and functions in alternation, linked by AND/OR/XOR.',
     status: 'building',
-    preview: true,
+    preview: false,
     hue: '#ff9500',
     defaultTitle: 'Process Chain'
   },

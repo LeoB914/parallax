@@ -11,9 +11,11 @@ Your agent can edit the open models live through a built-in MCP server.</p>
 ## Features
 
 - BPMN 2.0 process and collaboration diagrams with all event variants and live validation
-- Import and export of BPMN 2.0 XML; export to SVG, PNG and PDF
+- Event-driven process chains (EPC) with the extended EPC objects, process interfaces, linked
+  processes and live validation against the formal EPC syntax
+- Import and export of BPMN 2.0 XML and EPML; export to SVG, PNG and PDF
 - Unsaved models survive a crash
-- EPC, Petri nets, ERM and UML are usable but still marked *in progress*, because they're not fully validated
+- Petri nets, ERM and UML are usable but still marked *in progress*, because they're not fully validated
 
 ## Install
 

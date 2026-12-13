@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ModelNode } from '../../model/types'
 import type { ShapeDefinition } from '../types'
-import { AND, EVENT, FUNCTION, INFO, OR, ORG_UNIT, PATH, XOR } from './rules'
+import { AND, APP, EVENT, FUNCTION, INFO, OR, ORG_UNIT, PATH, XOR, linkedProcessOf } from './rules'
 
 /**
  * The shapes of the event-driven process chain.
@@ -28,6 +28,22 @@ const token = {
 /** Hexagon with bevelled ends -- the EPC event. */
 function hexagon(w: number, h: number, diagonal = Math.min(18, h / 2)): string {
   return `M${diagonal} 0 H${w - diagonal} L${w} ${h / 2} L${w - diagonal} ${h} H${diagonal} L0 ${h / 2} Z`
+}
+
+/**
+ * Mark of a linked process in the bottom right corner -- a tiny event over a
+ * tiny function, the way ARIS shows that a function is detailed elsewhere.
+ */
+function linkMark(node: ModelNode): ReactNode {
+  if (linkedProcessOf(node) === '') return null
+  const x = node.width - 20
+  const y = node.height - 19
+  return (
+    <g transform={`translate(${x} ${y})`} fill="none" strokeWidth={1.1} {...line}>
+      <path d="M3 0 H11 L14 3.5 L11 7 H3 L0 3.5 Z" />
+      <rect x={1} y={9} width={12} height={7} rx={2} />
+    </g>
+  )
 }
 
 function connector(symbol: (r: number) => ReactNode): ShapeDefinition['render'] {
@@ -59,17 +75,20 @@ export const SHAPES: Record<string, ShapeDefinition> = {
     resizable: true,
     labelPlacement: 'inside',
     render: (node) => (
-      <rect
-        x={0}
-        y={0}
-        width={node.width}
-        height={node.height}
-        rx={12}
-        ry={12}
-        fill="var(--epc-function)"
-        strokeWidth={1.6}
-        {...line}
-      />
+      <>
+        <rect
+          x={0}
+          y={0}
+          width={node.width}
+          height={node.height}
+          rx={12}
+          ry={12}
+          fill="var(--epc-function)"
+          strokeWidth={1.6}
+          {...line}
+        />
+        {linkMark(node)}
+      </>
     )
   },
 
@@ -115,7 +134,7 @@ export const SHAPES: Record<string, ShapeDefinition> = {
     defaultSize: { width: 140, height: 60 },
     resizable: true,
     labelPlacement: 'inside',
-    // Event shape with a rectangle in front: refers to another process.
+    // A function in front of an event: the chain continues in another process.
     render: (node) => (
       <>
         <path
@@ -125,11 +144,13 @@ export const SHAPES: Record<string, ShapeDefinition> = {
           {...line}
         />
         <rect
-          x={node.width * 0.24}
-          y={node.height * 0.3}
-          width={node.width * 0.52}
-          height={node.height * 0.4}
-          fill="var(--shape-fill)"
+          x={node.width * 0.18}
+          y={node.height * 0.14}
+          width={node.width * 0.64}
+          height={node.height * 0.72}
+          rx={8}
+          ry={8}
+          fill="var(--epc-function)"
           strokeWidth={1.3}
           {...line}
         />
@@ -178,6 +199,29 @@ export const SHAPES: Record<string, ShapeDefinition> = {
         strokeWidth={1.6}
         {...line}
       />
+    )
+  },
+
+  [APP]: {
+    label: 'Application system',
+    shortLabel: 'Application',
+    defaultSize: { width: 130, height: 50 },
+    resizable: true,
+    labelPlacement: 'inside',
+    // Rectangle with a bar at each side -- the ARIS application system type.
+    render: (node) => (
+      <>
+        <rect
+          x={0}
+          y={0}
+          width={node.width}
+          height={node.height}
+          fill="var(--epc-app)"
+          strokeWidth={1.6}
+          {...line}
+        />
+        <path d={`M8 0 V${node.height} M${node.width - 8} 0 V${node.height}`} strokeWidth={1.4} fill="none" {...line} />
+      </>
     )
   }
 }
